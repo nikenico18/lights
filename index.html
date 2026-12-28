@@ -47,7 +47,7 @@ const HUNT = {
     "The seal didn't budge. Try again, mi amor.",
     "Close? I'll never tell.",
     "My calendar says no. My heart says keep going."
-  
+  ],
   // the last lock: guess the letters. The rose drops a petal for each wrong one.
   rightLetter: ["Yes.", "There it is.", "Keep going.", "I like where this is headed.", "Almost."],
   wrongLetter: ["Not that one. There goes a petal.", "Nope. Poor rose.", "Not in there. I'd still pick you."],
@@ -676,7 +676,7 @@ async function unlock(label) {
   if (s.love) {
     $(".letter").style.opacity = 0; await wait(250);
     const w = document.createElement("p"); w.className = "love"; w.textContent = s.love; document.body.append(w);
-    await w.animate([{ opacity: 0, transform: "translateY(16px) scale(.96)", filter: "blur(10px)" }, { opacity: 1, transform: "none", filter: "blur(0)", offset: .28 }, { opacity: 1, transform: "none", filter: "blur(0)", offset: .78 }, { opacity: 0, transform: "translateY(-14px)", filter: "blur(6px)" }], { duration: 2900, easing: "ease-in-out" }).finished; w.remove();
+    await w.animate([{ opacity: 0, transform: "translateY(16px) scale(.96)", filter: "blur(10px)" }, { opacity: 1, transform: "none", filter: "blur(0)", offset: .28 }, { opacity: 1, transform: "none", filter: "blur(0)", offset: .78 }, { opacity: 0, transform: "translateY(-14px)", filter: "blur(6px)" }], { duration: Math.max(2900, s.love.length * 75), easing: "ease-in-out" }).finished; w.remove();
   } else await wait(650);
   $(".ask").classList.add("leave"); await wait(380); render();
 }
