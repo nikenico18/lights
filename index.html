@@ -22,7 +22,8 @@
    note    your line on the photo after she gets it right
    riddle  the clue to the next place
    photo   leave "" for now. Later: "photos/1.jpg" (put a photos folder
-           next to this file)
+           next to this file). A short video works too: "photos/6.mp4", with a
+           still picture beside it named 6.jpg
    ====================================================================== */
 const HUNT = {
   name: "Lexie",
@@ -117,7 +118,7 @@ const HUNT = {
       love: "Twas a challenging time.",
       note: "I hated this one. But hey la vida es como Roblox.",
       riddle: "All that time apart, and one lucky mirror gets to see you every morning.\nGo to the one that you use here. I couldn't find a good riddle for this one, so go to your bathroom here.",
-      photo: ""
+      photo: "photos/6.mp4"
     },
     { // 7, leads to the movie room
       title: "\u201CLowkey Nixie for a girl is cute\u201D",
@@ -320,12 +321,13 @@ h1,h2{font-family:var(--display);font-weight:400;text-wrap:balance}
 /* the photo and the clue */
 .print{align-self:center;width:min(54vw,230px);padding:12px 12px 0;background:var(--print);color:var(--ink);transform:rotate(-2.4deg);
   box-shadow:0 26px 44px -18px rgba(20,0,14,.85),0 1px 2px rgba(20,0,14,.4);border-radius:2px;animation:drop 1s var(--ease)}
-.print:has(img){width:min(74vw,310px)}
-.pic:has(img){aspect-ratio:auto} .pic img{height:auto;max-height:46vh}
+.print:has(img,video){width:min(74vw,310px)}
+.pic:has(img,video){aspect-ratio:auto} .pic img,.pic video{height:auto;max-height:46vh}
+.pic .hear{position:absolute;right:8px;bottom:8px;min-height:44px;padding:0 14px;border-radius:22px;font:700 16px var(--text);color:#fff6e6;background:rgba(40,6,26,.72)}
 .screen:nth-child(1).even .print{transform:rotate(2deg)}
 @keyframes drop{from{opacity:0;transform:translateY(-34px) rotate(5deg) scale(1.05)}}
 .pic{aspect-ratio:1/.92;overflow:hidden;position:relative;background:linear-gradient(#5b1f42,#b9464a 52%,#f3a862 76%,#40142c 76.5%)}
-.pic img{width:100%;height:100%;object-fit:cover;display:block;animation:develop 2.8s ease-out}
+.pic img,.pic video{width:100%;height:100%;object-fit:cover;display:block;animation:develop 2.8s ease-out}
 @keyframes develop{0%{filter:sepia(1) brightness(2.1) contrast(.3)}100%{filter:none}}
 .pic .empty{position:absolute;inset:0;display:grid;place-items:center;padding:10px 12px 34px;text-align:center;font:400 22px/1.15 var(--hand);color:#fff0d8;text-shadow:0 1px 8px rgba(60,10,30,.7)}
 .print p{font:400 22px/1.14 var(--hand);text-align:center;padding:10px 0 12px;text-wrap:balance}
@@ -354,7 +356,7 @@ h1,h2{font-family:var(--display);font-weight:400;text-wrap:balance}
 .reel b{font:400 27px/1.2 var(--display);max-width:13em;margin-top:8px;text-wrap:balance}
 .reel strong{font:400 clamp(40px,11.5vw,56px)/1.1 var(--display);text-wrap:balance}
 .reel .pic{width:min(60vw,250px);border:9px solid var(--print);margin-bottom:16px;transform:rotate(-2deg);box-shadow:0 26px 44px -18px rgba(20,0,14,.85)}
-.reel .pic img{animation:none}
+.reel .pic img,.reel .pic video{animation:none}
 .reel button{position:absolute;bottom:0;min-height:48px;padding:0 18px;font-size:18px;text-decoration:underline;text-underline-offset:4px;opacity:.85}
 .tune{display:flex;align-items:center;justify-content:center;min-height:58px;margin-top:26px;color:var(--candle);font-size:21px;font-weight:700;text-decoration:none;border-radius:4px;background:rgba(48,10,32,.72);box-shadow:0 0 0 1px rgba(255,214,160,.5)}
 .intro .tip{font-size:18px;font-style:italic;text-align:center;max-width:none;margin-top:8px}
@@ -683,23 +685,32 @@ async function unlock(label) {
   $(".ask").classList.add("leave"); await wait(380); render();
 }
 
+const isVideo = u => /\.(mp4|webm|mov)$/i.test(u);
+const media = s => isVideo(s.photo) ? `<video src="${esc(s.photo)}" poster="${esc(s.photo.replace(/\w+$/, "jpg"))}" autoplay muted loop playsinline aria-label="${esc(s.title)}"></video>` : `<img src="${esc(s.photo)}" alt="${esc(s.title)}">`;
+let loud = false; // true while she is listening to a video, so the music waits
 function clue() {
+  loud = false;
   const i = st.i, s = S[i];
   show(`<section class="screen clue ${i % 2 ? "even" : ""}"><figure class="print"><div class="pic">
       <!-- PHOTO SPOT: set photo: "photos/${i + 1}.jpg" for this stage in the edit block at the top -->
-      ${s.photo ? `<img src="${esc(s.photo)}" alt="${esc(s.title)}">` : `<div class="empty">${esc(HUNT.noPhotoYet)}</div>`}</div>
+      ${s.photo ? media(s) + (isVideo(s.photo) ? `<button type="button" class="hear">Sound on</button>` : "") : `<div class="empty">${esc(HUNT.noPhotoYet)}</div>`}</div>
       <p>${st.dates[i] ? `<b>${esc(st.dates[i])}</b>` : ""}${esc(s.note)}</p></figure>
     <div class="riddle">${s.riddle.split("\n").map(p => `<p>${esc(p)}</p>`).join("")}<p class="find">${esc(HUNT.findPhoto)}</p></div>
     <button class="go">${esc(HUNT.arrived)}</button></section>`);
   const img = $(".pic img"); if (img) img.onerror = () => img.parentNode.innerHTML = `<div class="empty">${esc(HUNT.noPhotoYet)}</div>`;
-  $(".go").onclick = () => { if (busy) return; busy = true; music.start(); move({ phase: "ask", i: i + 1, part: 0, tries: 0, hint: 0 }); };
+  const vid = $(".pic video"), hear = $(".hear");
+  if (vid) {
+    vid.muted = true; vid.play().catch(() => {});
+    hear.onclick = () => { loud = vid.muted; vid.muted = !loud; hear.textContent = loud ? "Sound off" : "Sound on"; if (loud) { music.stop(); vid.currentTime = 0; } else music.start(); vid.play().catch(() => {}); };
+  }
+  $(".go").onclick = () => { if (busy) return; busy = true; loud = false; if (vid) vid.pause(); music.start(); move({ phase: "ask", i: i + 1, part: 0, tries: 0, hint: 0 }); };
 }
 
 async function reel() { // every day they've had, one after another. A tap on Skip goes straight to the finale.
   show(`<section class="screen reel"><div aria-live="polite"></div><button>Skip</button></section>`);
   const box = $(".reel div"); let stop; const skipped = new Promise(ok => stop = ok); $(".reel button").onclick = () => stop(true);
   const cards = [[`<strong>${esc(HUNT.reelStart)}</strong>`, 2900]];
-  S.slice(0, LAST).forEach((s, i) => { const d = (st.dates[i] || "").split(" and "), pic = s.photo ? `<span class="pic"><img src="${esc(s.photo)}" alt=""></span>` : "";
+  S.slice(0, LAST).forEach((s, i) => { const d = (st.dates[i] || "").split(" and "), pic = s.photo ? `<span class="pic">${media(s)}</span>` : "";
     cards.push([`${pic}<em>${esc(d[0])}</em><b>${esc(s.title)}</b>`, pic ? 2400 : 1750]); if (s.second) cards.push([`<em>${esc(d[1] || "")}</em><b>${esc(s.second.title)}</b>`, 2300]); });
   cards.push([`<strong>${esc(HUNT.reelEnd)}</strong>`, 4200]);
   for (const [h, ms] of cards) {
@@ -871,7 +882,7 @@ const music = (() => {
   const button = () => $("#sound").setAttribute("aria-pressed", String(st.sound));
   const api = {
     start() { // only ever runs from a tap, which phones require
-      if (!st.sound || document.hidden) return; if (!open()) return; if (ac.state !== "running") ac.resume();
+      if (!st.sound || document.hidden || loud) return; if (!open()) return; if (ac.state !== "running") ac.resume();
       if (HUNT.music) { if (!tag) { tag = new Audio(HUNT.music); tag.loop = true; tag.volume = .6; } tag.play().catch(() => {}); return; }
       if (!timer) { ahead(); timer = setInterval(ahead, 400); }
     },
@@ -889,7 +900,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) music
 addEventListener("pointerup", e => { if (st.phase !== "intro" && !(e.target.closest && e.target.closest("#sound")) && (!ac || ac.state !== "running")) { music.start(); wake(); } });
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(async () => {
-    const c = await caches.open("lexie"), extra = S.map(s => s.photo).concat(HUNT.music).filter(u => u && !u.startsWith("data:"));
+    const c = await caches.open("lexie"), extra = S.map(s => s.photo).concat(S.filter(s => isVideo(s.photo || "")).map(s => s.photo.replace(/\w+$/, "jpg")), HUNT.music).filter(u => u && !u.startsWith("data:"));
     await Promise.all(["./"].concat(extra).map(u => c.add(u).catch(() => {})));
     document.documentElement.dataset.offline = "ready";
   }).catch(() => {});
