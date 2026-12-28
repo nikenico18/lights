@@ -67,7 +67,7 @@ const HUNT = {
       love: "Y ahí empezó todo.",
       note: "That dance changed everything.",
       riddle: "Every love story starts somewhere. This one picks up where the dinner plates take their bath.\nLook where the water runs warm, the bubbles rise, and nobody ever volunteers to go first.",
-      photo: ""
+      photo: "photos/1.jpg"
     },
     { // 2, leads to Susy's room
       title: "Our first date",
@@ -320,6 +320,7 @@ h1,h2{font-family:var(--display);font-weight:400;text-wrap:balance}
 /* the photo and the clue */
 .print{align-self:center;width:min(54vw,230px);padding:12px 12px 0;background:var(--print);color:var(--ink);transform:rotate(-2.4deg);
   box-shadow:0 26px 44px -18px rgba(20,0,14,.85),0 1px 2px rgba(20,0,14,.4);border-radius:2px;animation:drop 1s var(--ease)}
+.print:has(img){width:min(74vw,310px)}
 .screen:nth-child(1).even .print{transform:rotate(2deg)}
 @keyframes drop{from{opacity:0;transform:translateY(-34px) rotate(5deg) scale(1.05)}}
 .pic{aspect-ratio:1/.92;overflow:hidden;position:relative;background:linear-gradient(#5b1f42,#b9464a 52%,#f3a862 76%,#40142c 76.5%)}
