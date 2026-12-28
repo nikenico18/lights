@@ -33,7 +33,7 @@ const HUNT = {
   music: "",            // used when playlist is empty. "" plays the built-in guitar. Or use "song.mp3" next to this file.
   triesBeforeHint: 3,
 
-  intro: "I hid our story all over this house. You remember the dates, I'll tell you where to look. Every one you get right turns on a light.",
+  intro: "I hid some photos of us throughout the house. I'll tell you where to look but you may have to search through your camera roll and find out the dates. Every one you get right turns on a light.",
   begin: "Begin",
 
   findPhoto: "Find the printed photo there. Then tap the button.",
@@ -47,25 +47,25 @@ const HUNT = {
     "The seal didn't budge. Try again, mi amor.",
     "Close? I'll never tell.",
     "My calendar says no. My heart says keep going."
-  ],
+  
   // the last lock: guess the letters. The rose drops a petal for each wrong one.
   rightLetter: ["Yes.", "There it is.", "Keep going.", "I like where this is headed.", "Almost."],
   wrongLetter: ["Not that one. There goes a petal.", "Nope. Poor rose.", "Not in there. I'd still pick you."],
   noPetals: "Last petal. Good thing I brought you another rose.",
 
-  reelStart: "Look at us.",                     // the look back, right before the finale
-  reelEnd: "Every one of them led me to you.",
+  reelStart: "I've loved every moment of it.",                     // the look back, right before the finale
+  reelEnd: "Each one bringing us closer and closer.",
   finaleTop: "Go find your knight in shining armor.",
   finaleEnd: "He's at the canal.",
 
   stages: [
     { // 1, leads to the kitchen sink
-      title: "The first time we met",
+      title: "The first time our eyes met.",
       ask: "What day was it?",
       answer: "fe3c53bcaffdb9b68e4b656db7ed3e5b106bb24466992cc1a34bc63dc8f679f0",
       hints: ["It was a Thursday, and summer had barely started.", "The very first Thursday in June."],
       love: "Y ahí empezó todo.",
-      note: "Best Thursday I ever had.",
+      note: "That dance changed everything.",
       riddle: "Every love story starts somewhere. This one picks up where the dinner plates take their bath.\nLook where the water runs warm, the bubbles rise, and nobody ever volunteers to go first.",
       photo: ""
     },
@@ -75,28 +75,28 @@ const HUNT = {
       answer: "e2fbe963072d0578c754cc9f21c14c83f99d61c7bc9904fbeae5fa8f28ba598d",
       hints: ["A Wednesday, less than a week after we met.", "Exactly six days after the day we met."],
       love: "I was in trouble already.",
-      note: "I wanted a second one before the first was over.",
-      riddle: "Now find a door that belongs to somebody else.\nHer name has four letters, and two of them are the same. It starts like a secret, ssss, and ends by asking why.\nKnock first. We have manners.",
+      note: "I had so much fun just had to take you to a spontaneous concert.",
+      riddle: "Now find a door that belongs to somebody else.\nHer name has four letters, and two of them are the same. It starts like a secret, ssss, and ends by asking why.\nKnock first though just in case.",
       photo: ""
     },
     { // 3, leads to the balcony
-      title: "The Orquesta Adolescentes concert",
+      title: "The Orquestra Adolescentes concert",
       ask: "What day was it?",
       answer: "3f86d4adad8a40d4c0e737dca8b13a7f7982891c97749aada68b6af47b0d0729",
       hints: ["A Friday night, two days after our first date.", "The second Friday in June."],
-      love: "Baila conmigo siempre.",
-      note: "I can still hear the brass.",
-      riddle: "After a night of dancing, you need some air.\nGo where the house ends but the floor keeps going. Juliet had one, and she did her best talking there.\nYour Romeo is around here somewhere.",
+      love: "I'll always be there for your bloody toes and more.",
+      note: "I still remember how you were such a good sport about it.",
+      riddle: "After a night of dancing, you need some air.\nI’m attached to the house, but I’m outside.You can step out onto me, yet I’m not the yard.\nI have a railing, a view, and fresh air.",
       photo: ""
     },
     { // 4, leads to the gym
-      title: "The study date, and our first kiss",
+      title: "When we studied and a kiss you were waiting for",
       ask: "What day was it?",
       answer: "08bba88907177b999eecf0ec18b64c245e00657fb398c95f63aa4e5b5dd0ea32",
       hints: ["Still June. A Tuesday.", "Four days after the concert."],
-      love: "I'd relive this one forever.",
-      note: "We did not get much studying done.",
-      riddle: "Only one spot in this house gets my heart going like you did that day.\nGo where heavy things get picked up, put right back down, and everybody calls it progress.",
+      love: "I'd relive this one again and again.",
+      note: "I'll always be there to strech you out.",
+      riddle: "Only one spot in this house gets my heart like uou do.\nGo where heavy things get picked up, put right back down, and everybody calls it working out.",
       photo: ""
     },
     { // 5, leads to the steam room
@@ -105,8 +105,8 @@ const HUNT = {
       answer: "0dd4fbf41cb073307f33692f5c24e2e32d671676bdb74a4a62061b5ca47adfd5",
       hints: ["A Sunday, obviously. It was Father's Day, too.", "The third Sunday in June."],
       love: "My favorite face in any room.",
-      note: "Whole room full of people. I was looking for you.",
-      riddle: "I was sweating up there. You're going where sweating is the whole point.\nLook for the little room that makes its own clouds, where the air is warm enough to wear.",
+      note: "Whole congregation of people. I was looking for you.",
+      riddle: "I was sweating up there. You're going where sweating is the whole point.\nLook for the little room that makes its own clouds, where it gets hot and steamy.",
       photo: ""
     },
     { // 6, leads to her bathroom
@@ -114,19 +114,19 @@ const HUNT = {
       ask: "What day was it?",
       answer: "c0af780d2a804bdc69fdc0cc7f24f4ce7b99072c0fe11f0e3549d09624a58103",
       hints: ["Only two days after my Sunday talk.", "The fourth Tuesday in June."],
-      love: "Lo bueno siempre vuelve.",
-      note: "I hated this one. It's here because we made it.",
-      riddle: "All that time apart, and one lucky mirror got to see you before I did every morning.\nGo to the one that knows your face best. I'm still a little jealous of it.",
+      love: "Twas a challenging time.",
+      note: "I hated this one. But hey la vida es como Roblox.",
+      riddle: "All that time apart, and one lucky mirror gets to see you every morning.\nGo to the one that you use here. I couldn't find a good riddle for this one. go to your bathroom here",
       photo: ""
     },
     { // 7, leads to the movie room
-      title: "\u201CLowkey ... for a girl is cute\u201D",
+      title: "\u201CLowkey Nixie for a girl is cute\u201D",
       ask: "What day did you say it?",
       answer: "344d8012deca9dc21082f3743189117596da78040d053eaf13e44ed67eb45ed5",
       hints: ["A Saturday in July.", "Think Slurpees."],
-      love: "Cutest thing I've ever heard.",
-      note: "I have never let this go. I never will.",
-      riddle: "A line that good belongs on a big screen.\nGo where the lights go down, the seats get comfortable, and we spend longer choosing than watching.",
+      love: "Can't wait for a cute lil nixie contigo.",
+      note: "The collabs will be immaculate.",
+      riddle: "A line that good belongs on a big screen.\nGo where the lights go down, we snuggle up, and we spend longer choosing than watching.",
       photo: ""
     },
     { // 8, leads to the garage
@@ -134,9 +134,9 @@ const HUNT = {
       ask: "What day was it?",
       answer: "753c269c74bd66b436c420e17ced83b4e2457c4cf7a77f31796af1674c4aa066",
       hints: ["A Thursday, right as August got going.", "The first Thursday in August."],
-      love: "Mi casa es tu casa.",
-      note: "The desert looked better with you in it.",
-      riddle: "Every trip we take starts and ends in the same place.\nFind where the wheels go to sleep, behind the biggest door in the house.",
+      love: "That's when I knew I loved spending time with you.",
+      note: "You make it so hard to be apart.",
+      riddle: "Every time we use the beast it starts and ends in the same place.\nFind where the wheels go to sleep, behind the biggest door in the house.",
       photo: ""
     },
     { // 9, leads to the piano
@@ -144,8 +144,8 @@ const HUNT = {
       ask: "What day was it?",
       answer: "ac6577de5be42d0083778cfec2f29c8f86b91d28c714368d19721f3a03ffa01d",
       hints: ["A Friday, late in August.", "The third Friday in August."],
-      love: "You make everything beautiful.",
-      note: "You, all dressed up. I lost my train of thought.",
+      love: "I still remember when you whispered in my ear we should get married.",
+      note: "You looked sooo good in that dress.",
       riddle: "Every good wedding needs a song.\nFind the one in this house with eighty-eight teeth, black and white, who has never bitten anyone. Play me a note while you're there.",
       photo: ""
     },
@@ -155,14 +155,14 @@ const HUNT = {
       answer: "a3b8aff4bfe4bd2c0212a0324277952d337ac0035d31136891a507355cefcf84",
       hints: ["The Friday that kicked off Labor Day weekend.", "The first Friday in September."],
       second: {
-        title: "The day we said \u201CI love you\u201D",
+        title: "The day we said \u201CI love you\u201D to each other." ,
         ask: "Halfway open. What day was this one?",
         answer: "c09046ce333c55ab22e306ef6a8fa217819f2609d84519de1d47f0b22d9576d9",
         hints: ["Same trip. It did not take long.", "The very next day."]
       },
-      love: "Te amo. Still. More.",
-      note: "Three words, and nothing was the same.",
-      riddle: "Some things you say once and then can't get enough of. Snacks are like that too.\nFind the little room full of shelves where people stand with the door open, hoping something new appeared.",
+      love: "Te amo mi vida.",
+      note: "I really mean it when I say it and love telling you.",
+      riddle: "Some things you say once and then can't get enough of. Snacks are like that too.\nFind the little room full of shelves where friends raid all the good protein shakes.",
       photo: ""
     },
     { // 11, leads to my room
@@ -170,9 +170,9 @@ const HUNT = {
       ask: "What day was it?",
       answer: "1293484c7f5c47cf43a852cb7ed08d9911046323c9d46c1d357e0e300d6bed5c",
       hints: ["A Friday, two weeks after that second Arizona trip.", "The third Friday in September."],
-      love: "Mi novia. I love saying that.",
-      note: "Easiest question I'd ever asked.",
-      riddle: "You said yes, and I've been impossible ever since.\nGo where I fall asleep thinking about you. You'll know whose it is.",
+      love: "Mi noviacita ❤️.",
+      note: "Best birthday present ever.",
+      riddle: "I saved that rose I asked you with.\nGo where I fall asleep thinking about you. You'll know whose it is.",
       photo: ""
     },
     { // 12, leads to the milk in the fridge
@@ -180,9 +180,9 @@ const HUNT = {
       ask: "What day was it?",
       answer: "d56f2327ea6c04f3bdbed8d246d6860038e110087ec386ba769f1dad3ad09941",
       hints: ["Elena. You know this one.", "The one night a year everybody wears a mask."],
-      love: "Siempre mi Elena.",
+      love: "Siempre mi Elenatation.",
       note: "Elena and Zorro ride again.",
-      riddle: "Even a masked man gets thirsty after a duel.\nOpen the coldest door in the house and look for the one drink that gives you a disguise of your own: a little white mustache.",
+      riddle: "Even a masked man gets thirsty after a duel.\nOpen the coldest door in the house and look for the one drink that gives you a disguise of your own: a little white mustache. (Milk in the fridge)",
       photo: ""
     },
     { // 13, leads to the ping pong table
@@ -190,9 +190,9 @@ const HUNT = {
       ask: "What day was it?",
       answer: "1b3e81cee2cd77be4727fe6864266b4a19195e62d24d51c61fd9e27ac3ce0c07",
       hints: ["The Saturday before Thanksgiving.", "The third Saturday in November."],
-      love: "Anywhere, as long as it's you.",
-      note: "One more state on our map.",
-      riddle: "Utah, Arizona, Oklahoma. We've gotten good at going back and forth.\nFind the table where back and forth is the entire game, and the only place in this house where love means zero.",
+      love: "Absolutley loved how you had a plan for everything",
+      note: "I love my future in-laws.",
+      riddle: "Utah, Arizona, Oklahoma. We've gotten good at going back and forth.\nFind the table where back and forth is the entire game, and the only place in this house where love means zero. Some people call it table tennis",
       photo: ""
     },
     { // 14, the last lock
