@@ -194,7 +194,7 @@ const HUNT = {
       love: "Absolutely loved how you had a plan for everything.",
       note: "I love my future in-laws.",
       riddle: "Utah, Arizona, Oklahoma. We've gotten good at going back and forth.\nFind the table where back and forth is the entire game, and the only place in this house where love means zero. Some people call it table tennis.",
-      photo: ""
+      photo: "photos/13.jpg"
     },
     { // 14, the last lock
       title: "The last one",
@@ -711,7 +711,7 @@ async function reel() { // every day they've had, one after another. A tap on Sk
   const box = $(".reel div"); let stop; const skipped = new Promise(ok => stop = ok); $(".reel button").onclick = () => stop(true);
   const cards = [[`<strong>${esc(HUNT.reelStart)}</strong>`, 2900]];
   S.slice(0, LAST).forEach((s, i) => { const d = (st.dates[i] || "").split(" and "), pic = s.photo ? `<span class="pic">${media(s)}</span>` : "";
-    cards.push([`${pic}<em>${esc(d[0])}</em><b>${esc(s.title)}</b>`, pic ? 2400 : 1750]); if (s.second) cards.push([`<em>${esc(d[1] || "")}</em><b>${esc(s.second.title)}</b>`, 2300]); });
+    cards.push([`${pic}<em>${esc(d[0])}</em><b>${esc(s.title)}</b>`, isVideo(s.photo || "") ? 4300 : pic ? 2400 : 1750]); if (s.second) cards.push([`<em>${esc(d[1] || "")}</em><b>${esc(s.second.title)}</b>`, 2300]); });
   cards.push([`<strong>${esc(HUNT.reelEnd)}</strong>`, 4200]);
   for (const [h, ms] of cards) {
     box.innerHTML = h;
