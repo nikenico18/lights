@@ -375,9 +375,6 @@ h1,h2{font-family:var(--display);font-weight:400;text-wrap:balance}
 .consent .letter p{margin-top:12px;font-size:21px}
 .consent .go{margin-top:24px}
 .plain{display:block;width:100%;min-height:58px;margin-top:12px;font-size:20px;border-radius:4px;box-shadow:0 0 0 1px rgba(255,214,160,.5)}
-.bar #recBtn{padding:0 6px;font-size:17px;margin-left:auto} .bar #recBtn span{border:0} .bar #recBtn:not([hidden])+#sound{margin-left:0}
-#recBtn i{width:11px;height:11px;border-radius:50%;background:#ff5a52;animation:dot 1.8s ease-in-out infinite}
-@keyframes dot{50%{opacity:.3}}
 .keep{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));min-height:50px;padding:0 22px;white-space:nowrap;border-radius:25px;font-size:18px;color:#fff6e6;background:rgba(30,6,26,.72);box-shadow:0 0 0 1px rgba(255,214,160,.4)}
 dialog .take{padding:18px 0;border-top:1px solid rgba(255,214,160,.3)}
 dialog .take audio{width:100%;margin:10px 0}
@@ -413,7 +410,6 @@ dialog li:not(.lit) b{opacity:.7}
   <button id="strand"></button>
   <div class="bar">
     <button id="storyBtn" hidden><span>Our story so far</span></button>
-    <button id="recBtn" hidden><i></i><span>Recording</span></button>
     <button id="sound" aria-pressed="true" aria-label="Music">
       <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 10v6h4l6 5V5L8 10z" fill="currentColor"/><g class="on"><path d="M17.5 9.5a5 5 0 0 1 0 7M20.5 6.5a9 9 0 0 1 0 13"/></g><path class="off" d="M18 10l6 6M24 10l-6 6"/></svg>
@@ -519,8 +515,9 @@ function openStory() {
   const lit = litCount();
   story.innerHTML = `<header><h2 id="storyH">Our story so far</h2><button>Close</button></header><ol>` + S.map((s, i) => i < lit
     ? `<li class="lit">${st.dates[i] ? `<em>${esc(st.dates[i])}</em>` : ""}<b>${esc(s.title)}</b>${s.second ? `<b>${esc(s.second.title)}</b>` : ""}${s.riddle ? `<p>${esc(s.riddle)}</p>` : ""}</li>`
-    : `<li><b>${i === lit ? "This one's next" : "Still dark"}</b></li>`).join("") + "</ol>";
+    : `<li><b>${i === lit ? "This one's next" : "Still dark"}</b></li>`).join("") + "</ol>" + (rec.on() ? `<button class="again halt" type="button">Stop recording</button>` : "");
   $("button", story).onclick = () => story.close();
+  const halt = $(".halt", story); if (halt) halt.onclick = async () => { await rec.stop(); halt.disabled = true; halt.textContent = "Recording stopped"; };
   story.showModal ? story.showModal() : story.setAttribute("open", "");
 }
 $("#storyBtn").onclick = $("#strand").onclick = openStory;
@@ -766,7 +763,7 @@ async function final() {
   if (!calm) { [5600, 6300, 7300, 8800].forEach((t, k) => setTimeout(() => { party.burst(innerWidth * [.2, .8, .5, .5][k], innerHeight * [.5, .46, .4, .3][k], 60, 9); }, t)); setTimeout(() => party.rain = true, 9000); }
 }
 
-/* ---------- the recording: only after she says yes, always with the red dot showing, kept on this phone only ---------- */
+/* ---------- the recording: only after she says yes, kept on this phone only. She can stop it from Our story so far ---------- */
 const rec = (() => {
   const can = !!(HUNT.record && window.MediaRecorder && window.indexedDB && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   const TYPE = can ? ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find(t => MediaRecorder.isTypeSupported(t)) || "" : "";
@@ -774,7 +771,6 @@ const rec = (() => {
   let mr = null, stream = null, starting = false, writes = Promise.resolve(), dbp;
   const db = () => dbp || (dbp = new Promise((ok, no) => { const q = indexedDB.open("lexie-recording", 1); q.onupgradeneeded = () => q.result.createObjectStore("bits", { autoIncrement: true }); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }));
   const put = async bit => { try { const d = await db(); await new Promise((ok, no) => { const t = d.transaction("bits", "readwrite"); t.objectStore("bits").add(bit); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); }); } catch (e) { spare.push(bit); } };
-  const btn = $("#recBtn"), paint = () => { btn.hidden = !mr; $("span", btn).textContent = "Recording"; btn.setAttribute("aria-label", "Recording. Tap to stop."); };
   async function start() {
     if (!can || mr || starting) return !!mr;
     starting = true;
@@ -782,17 +778,17 @@ const rec = (() => {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
       const m = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 96000 }, TYPE && { mimeType: TYPE })), seg = Date.now(), me = stream; let n = 0;
       m.ondataavailable = e => { if (e.data && e.data.size) { const k = n++, type = m.mimeType || e.data.type || TYPE; writes = writes.then(async () => put({ seg, n: k, type, at: Date.now(), buf: await e.data.arrayBuffer() })); } };
-      m.onstop = () => { me.getTracks().forEach(t => t.stop()); if (mr === m) { mr = null; paint(); } };
+      m.onstop = () => { me.getTracks().forEach(t => t.stop()); if (mr === m) mr = null; };
       stream.getTracks().forEach(t => t.onended = () => { if (m.state !== "inactive") m.stop(); else m.onstop(); });
       m.start(4000); mr = m; if (!st.recAt) { st.recAt = seg; save(); }
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     } catch (e) { if (stream && !mr) stream.getTracks().forEach(t => t.stop()); }
-    starting = false; paint(); return !!mr;
+    starting = false; return !!mr;
   }
   async function stop() { // stops for good, and waits until the last piece is stored
     st.rec = false; save(); const m = mr;
     if (m && m.state !== "inactive") await new Promise(ok => { m.addEventListener("stop", () => ok(), { once: true }); m.stop(); setTimeout(ok, 3000); });
-    await wait(60); await writes; paint();
+    await wait(60); await writes;
   }
   async function takes() {
     let bits = []; try { const d = await db(); bits = await new Promise((ok, no) => { const q = d.transaction("bits").objectStore("bits").getAll(); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); } catch (e) {}
@@ -817,11 +813,6 @@ const rec = (() => {
     if (w) w.onclick = async () => { if (!sure) { sure = true; w.textContent = "Tap again to delete for good"; return; } try { const d = await db(); await new Promise(ok => { const t = d.transaction("bits", "readwrite"); t.objectStore("bits").clear(); t.oncomplete = t.onerror = ok; }); } catch (e) {} spare.length = 0; story.close(); };
     if (!story.open) story.showModal ? story.showModal() : story.setAttribute("open", "");
   }
-  let asked = 0;
-  btn.onclick = async () => { // two taps, so a stray thumb can't end it
-    if (Date.now() - asked < 4000) { asked = 0; await stop(); return; }
-    asked = Date.now(); $("span", btn).textContent = "Tap to stop"; setTimeout(paint, 4000);
-  };
   const again = () => { if (st.rec && !mr && !document.hidden && st.phase !== "intro") start(); }; // after a refresh or a phone call
   if (can) {
     document.addEventListener("visibilitychange", () => { if (document.hidden) { if (mr && mr.state === "recording") mr.requestData(); } else again(); });
@@ -829,7 +820,7 @@ const rec = (() => {
     addEventListener("pointerup", again);
     setInterval(() => { if (mr && ((st.endAt && Date.now() - st.endAt > 12e5) || Date.now() - st.recAt > 108e5)) stop(); }, 1e4); // off 20 minutes after the finale, or after 3 hours
   }
-  return { can, start, open, again, offer() { // the button waits two minutes, so it doesn't get in the way of the moment
+  return { can, start, stop, open, again, on: () => !!mr, offer() { // the button waits two minutes, so it doesn't get in the way of the moment
     if (!st.recAt) return;
     setTimeout(() => { if (st.phase !== "final" || $(".keep")) return; const b = document.createElement("button"); b.className = "keep"; b.textContent = HUNT.recordSave; b.onclick = open; document.body.append(b); }, Math.max(0, st.endAt + 12e4 - Date.now()));
   } };
