@@ -375,7 +375,7 @@ h1,h2{font-family:var(--display);font-weight:400;text-wrap:balance}
 .consent .letter p{margin-top:12px;font-size:21px}
 .consent .go{margin-top:24px}
 .plain{display:block;width:100%;min-height:58px;margin-top:12px;font-size:20px;border-radius:4px;box-shadow:0 0 0 1px rgba(255,214,160,.5)}
-.bar #recBtn{padding:0 6px;font-size:17px;margin-left:auto} .bar #recBtn span{border:0} .bar #recBtn+#sound{margin-left:0}
+.bar #recBtn{padding:0 6px;font-size:17px;margin-left:auto} .bar #recBtn span{border:0} .bar #recBtn:not([hidden])+#sound{margin-left:0}
 #recBtn i{width:11px;height:11px;border-radius:50%;background:#ff5a52;animation:dot 1.8s ease-in-out infinite}
 @keyframes dot{50%{opacity:.3}}
 .keep{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));min-height:50px;padding:0 22px;white-space:nowrap;border-radius:25px;font-size:18px;color:#fff6e6;background:rgba(30,6,26,.72);box-shadow:0 0 0 1px rgba(255,214,160,.4)}
