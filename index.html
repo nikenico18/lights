@@ -36,6 +36,9 @@ const HUNT = {
 
   intro: "I hid some photos of us throughout the house. I'll tell you where to look but you may have to search through your camera roll and find out the dates. Every one you get right turns on a light.",
   begin: "Begin",
+  voice: "audio/hello.m4a",       // your message on the first screen. "" shows the written intro instead.
+  voiceTitle: "Press play. It's me.",
+  voiceRead: "Read it instead",
 
   // the question after Begin. Nothing records unless she taps yes. Set record: false to take it out.
   record: true,
@@ -370,6 +373,20 @@ h1,h2{font-family:var(--display);font-weight:400;text-wrap:balance}
 .intro .tip{font-size:18px;font-style:italic;text-align:center;max-width:none;margin-top:8px}
 .tune~.go{margin-top:16px}
 
+/* his message on the first screen */
+.voice{display:flex;align-items:center;gap:14px;width:100%;margin-top:14px;padding:14px 18px 14px 14px;text-align:left;border-radius:44px;background:rgba(48,10,32,.72);box-shadow:0 0 0 1px rgba(255,214,160,.45),0 14px 40px -14px rgba(20,0,14,.8)}
+.voice .disc{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:linear-gradient(#ffd996,#f7b45c)}
+.voice:not(.used) .disc{animation:call 2.4s ease-in-out infinite}
+@keyframes call{50%{box-shadow:0 0 0 9px rgba(255,200,115,.22)}}
+.voice .disc .pause,.voice.on .disc .play{display:none} .voice.on .disc .pause{display:block}
+.voice .side{flex:1;min-width:0}
+.voice b{display:flex;justify-content:space-between;gap:8px;font-size:18px;font-weight:400} .voice b span+span{opacity:.85;font-variant-numeric:tabular-nums}
+.voice .wave{display:flex;align-items:center;gap:2px;height:34px;margin-top:3px}
+.voice .wave i{flex:1;border-radius:2px;background:rgba(255,238,211,.34)} .voice .wave i.done{background:var(--ember)}
+.intro .read{min-height:48px;margin-top:6px;font-size:18px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.voice~p{margin-top:14px;padding:14px 18px;font-size:20px;border-radius:6px;background:rgba(48,10,32,.64)}
+.intro .voiced{margin-top:26px} .intro .voiced .go,.intro .voiced .plain{margin-top:0}
+
 /* the recording */
 .consent .letter{text-align:center}
 .consent .letter p{margin-top:12px;font-size:21px}
@@ -553,10 +570,28 @@ async function move(change) { // save first, so a refresh mid-transition never l
   await wait(calm ? 0 : 400); render();
 }
 
+const WAVE = [96,57,82,82,96,94,84,87,89,91,84,86,97,65,66,81,73,97,89,86,86,92,67,69,83,79,99,67,86,69,66,82,100,86,57,87,79,83,90,80,69,93,75,70,100,77];
 function intro() {
-  show(`<section class="screen intro"><div class="hero"><div class="for">for</div><h1>${esc(HUNT.name)}</h1><p>${esc(HUNT.intro)}</p><div class="sig">${esc(HUNT.from)}</div></div><div>${HUNT.playlist ? `<a class="tune" href="${esc(HUNT.playlist)}" target="_blank" rel="noopener">${esc(HUNT.playlistButton)}</a><p class="tip">${esc(HUNT.playlistTip)}</p>` : ""}<button class="go" style="${HUNT.playlist ? "margin-top:14px" : ""}">${esc(HUNT.begin)}</button></div></section>`);
-  $(".go").onclick = () => {
-    if (busy) return; wake();
+  const v = HUNT.voice, begin = v ? "plain" : "go";
+  show(`<section class="screen intro"><div class="hero"><div class="for">for</div><h1>${esc(HUNT.name)}</h1>${v ? `<button class="voice" type="button" aria-label="Play the message from ${esc(HUNT.from)}"><span class="disc"><svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><path class="play" d="M7 3.500v19L23 13z"/><path class="pause" d="M6 4h5v18H6zM15 4h5v18h-5z"/></svg></span><span class="side"><b><span>${esc(HUNT.voiceTitle)}</span><span class="left"></span></b><span class="wave" aria-hidden="true">${WAVE.map(h => `<i style="height:${h}%"></i>`).join("")}</span></span></button><button class="read" type="button">${esc(HUNT.voiceRead)}</button>` : ""}<p${v ? " hidden" : ""}>${esc(HUNT.intro)}</p>${v ? "" : `<div class="sig">${esc(HUNT.from)}</div>`}</div><div class="${v ? "voiced" : ""}">${HUNT.playlist ? `<a class="tune" href="${esc(HUNT.playlist)}" target="_blank" rel="noopener">${esc(HUNT.playlistButton)}</a><p class="tip">${esc(HUNT.playlistTip)}</p>` : ""}<button class="${begin} start" style="${HUNT.playlist ? "margin-top:14px" : ""}">${esc(HUNT.begin)}</button></div></section>`);
+  const start = $(".start"), ready = () => { start.className = "go start"; }; // Begin turns gold once she has heard him
+  let au = null;
+  if (v) {
+    const card = $(".voice"), bars = card.querySelectorAll(".wave i"), left = $(".left"), text = $(".hero p");
+    const clock = t => { left.textContent = isFinite(t) && t > 0 ? Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0") : ""; };
+    const written = () => { text.hidden = false; const r = $(".read"); if (r) r.remove(); ready(); };
+    au = new Audio(v); au.preload = "auto";
+    au.onloadedmetadata = () => clock(au.duration);
+    au.ontimeupdate = () => { clock(au.duration - au.currentTime); const k = au.currentTime / au.duration * bars.length; bars.forEach((b, n) => b.classList.toggle("done", n < k || au.ended)); };
+    au.onplay = () => { card.classList.add("on", "used"); card.setAttribute("aria-label", "Pause the message"); };
+    au.onpause = () => { card.classList.remove("on"); card.setAttribute("aria-label", "Play the message"); };
+    au.onended = () => { bars.forEach(b => b.classList.add("done")); clock(au.duration); ready(); };
+    au.onerror = () => { card.hidden = true; written(); }; // if the sound can't load she still gets the words
+    card.onclick = () => { if (au.paused) { wake(); au.play().catch(() => {}); } else au.pause(); };
+    $(".read").onclick = written;
+  }
+  start.onclick = () => {
+    if (busy) return; if (au) au.pause(); wake();
     if (rec.can) return consent();
     busy = true; music.start(); move({ phase: "ask", i: 0, part: 0, tries: 0, hint: 0 });
   };
@@ -998,7 +1033,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) music
 addEventListener("pointerup", e => { if (st.phase !== "intro" && !(e.target.closest && e.target.closest("#sound")) && (!ac || ac.state !== "running")) { music.start(); wake(); } });
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(async () => {
-    const c = await caches.open("lexie"), extra = S.map(s => s.photo).concat(S.filter(s => isVideo(s.photo || "")).map(s => s.photo.replace(/\w+$/, "jpg")), HUNT.music).filter(u => u && !u.startsWith("data:"));
+    const c = await caches.open("lexie"), extra = S.map(s => s.photo).concat(S.filter(s => isVideo(s.photo || "")).map(s => s.photo.replace(/\w+$/, "jpg")), HUNT.music, HUNT.voice).filter(u => u && !u.startsWith("data:"));
     await Promise.all(["./"].concat(extra).map(u => c.add(u).catch(() => {})));
     document.documentElement.dataset.offline = "ready";
   }).catch(() => {});
