@@ -37,6 +37,14 @@ const HUNT = {
   intro: "I hid some photos of us throughout the house. I'll tell you where to look but you may have to search through your camera roll and find out the dates. Every one you get right turns on a light.",
   begin: "Begin",
 
+  // the question after Begin. Nothing records unless she taps yes. Set record: false to take it out.
+  record: true,
+  recordTitle: "Can I record this?",
+  recordAsk: "Just the sound, so we can listen back to it someday. It stays on your phone.",
+  recordYes: "Yes, record it",
+  recordNo: "Start without recording",
+  recordSave: "Save our recording",
+
   findPhoto: "Find the printed photo there. Then tap the button.",
   arrived: "I'm there",
   noPhotoYet: "This one's on paper. It's waiting for you in the next spot.",
@@ -362,6 +370,19 @@ h1,h2{font-family:var(--display);font-weight:400;text-wrap:balance}
 .intro .tip{font-size:18px;font-style:italic;text-align:center;max-width:none;margin-top:8px}
 .tune~.go{margin-top:16px}
 
+/* the recording */
+.consent .letter{text-align:center}
+.consent .letter p{margin-top:12px;font-size:21px}
+.consent .go{margin-top:24px}
+.plain{display:block;width:100%;min-height:58px;margin-top:12px;font-size:20px;border-radius:4px;box-shadow:0 0 0 1px rgba(255,214,160,.5)}
+.bar #recBtn{padding:0 6px;font-size:17px;margin-left:auto} .bar #recBtn span{border:0} .bar #recBtn+#sound{margin-left:0}
+#recBtn i{width:11px;height:11px;border-radius:50%;background:#ff5a52;animation:dot 1.8s ease-in-out infinite}
+@keyframes dot{50%{opacity:.3}}
+.keep{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));min-height:50px;padding:0 22px;white-space:nowrap;border-radius:25px;font-size:18px;color:#fff6e6;background:rgba(30,6,26,.72);box-shadow:0 0 0 1px rgba(255,214,160,.4)}
+dialog .take{padding:18px 0;border-top:1px solid rgba(255,214,160,.3)}
+dialog .take audio{width:100%;margin:10px 0}
+dialog .take .go{min-height:56px}
+
 /* our story so far */
 dialog{width:100%;max-width:480px;height:100%;max-height:none;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 22px 60px;border:0;color:var(--candle);background:#35102a;overscroll-behavior:contain}
 dialog::backdrop{background:rgba(20,2,14,.75)}
@@ -392,6 +413,7 @@ dialog li:not(.lit) b{opacity:.7}
   <button id="strand"></button>
   <div class="bar">
     <button id="storyBtn" hidden><span>Our story so far</span></button>
+    <button id="recBtn" hidden><i></i><span>Recording</span></button>
     <button id="sound" aria-pressed="true" aria-label="Music">
       <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 10v6h4l6 5V5L8 10z" fill="currentColor"/><g class="on"><path d="M17.5 9.5a5 5 0 0 1 0 7M20.5 6.5a9 9 0 0 1 0 13"/></g><path class="off" d="M18 10l6 6M24 10l-6 6"/></svg>
@@ -536,7 +558,21 @@ async function move(change) { // save first, so a refresh mid-transition never l
 
 function intro() {
   show(`<section class="screen intro"><div class="hero"><div class="for">for</div><h1>${esc(HUNT.name)}</h1><p>${esc(HUNT.intro)}</p><div class="sig">${esc(HUNT.from)}</div></div><div>${HUNT.playlist ? `<a class="tune" href="${esc(HUNT.playlist)}" target="_blank" rel="noopener">${esc(HUNT.playlistButton)}</a><p class="tip">${esc(HUNT.playlistTip)}</p>` : ""}<button class="go" style="${HUNT.playlist ? "margin-top:14px" : ""}">${esc(HUNT.begin)}</button></div></section>`);
-  $(".go").onclick = () => { if (busy) return; busy = true; music.start(); wake(); move({ phase: "ask", i: 0, part: 0, tries: 0, hint: 0 }); };
+  $(".go").onclick = () => {
+    if (busy) return; wake();
+    if (rec.can) return consent();
+    busy = true; music.start(); move({ phase: "ask", i: 0, part: 0, tries: 0, hint: 0 });
+  };
+}
+function consent() { // she picks, and the hunt is the same either way
+  show(`<section class="screen ask consent"><div class="letter">${SEAL()}<h2>${esc(HUNT.recordTitle)}</h2><p>${esc(HUNT.recordAsk)}</p><button class="go">${esc(HUNT.recordYes)}</button><button class="plain" type="button">${esc(HUNT.recordNo)}</button></div></section>`);
+  const go = async yes => {
+    if (busy) return; busy = true;
+    const on = yes && await rec.start();
+    if (on) { st.sound = false; music.button(); } else music.start(); // the guitar stays off while recording, so the voices come through
+    move({ phase: "ask", i: 0, part: 0, tries: 0, hint: 0, rec: !!on });
+  };
+  $(".go").onclick = () => go(true); $(".plain").onclick = () => go(false);
 }
 
 let wrongN = 0;
@@ -725,8 +761,79 @@ async function final() {
   let n = 0; const words = (t, from, step) => t.split(" ").map(w => `<i style="animation-delay:${(from + step * n++).toFixed(2)}s">${esc(w)}</i>`).join(" ");
   const a = words(HUNT.finaleTop, 2.2, .34); n = 0; const b = words(HUNT.finaleEnd, 5.2, .5);
   show(`<section class="screen final"><h1>${a}</h1><p>${b}</p></section>`);
+  if (!st.endAt) { st.endAt = Date.now(); save(); }
+  rec.offer();
   if (!calm) { [5600, 6300, 7300, 8800].forEach((t, k) => setTimeout(() => { party.burst(innerWidth * [.2, .8, .5, .5][k], innerHeight * [.5, .46, .4, .3][k], 60, 9); }, t)); setTimeout(() => party.rain = true, 9000); }
 }
+
+/* ---------- the recording: only after she says yes, always with the red dot showing, kept on this phone only ---------- */
+const rec = (() => {
+  const can = !!(HUNT.record && window.MediaRecorder && window.indexedDB && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  const TYPE = can ? ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find(t => MediaRecorder.isTypeSupported(t)) || "" : "";
+  const spare = []; // used only if the phone refuses to store a piece
+  let mr = null, stream = null, starting = false, writes = Promise.resolve(), dbp;
+  const db = () => dbp || (dbp = new Promise((ok, no) => { const q = indexedDB.open("lexie-recording", 1); q.onupgradeneeded = () => q.result.createObjectStore("bits", { autoIncrement: true }); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }));
+  const put = async bit => { try { const d = await db(); await new Promise((ok, no) => { const t = d.transaction("bits", "readwrite"); t.objectStore("bits").add(bit); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); }); } catch (e) { spare.push(bit); } };
+  const btn = $("#recBtn"), paint = () => { btn.hidden = !mr; $("span", btn).textContent = "Recording"; btn.setAttribute("aria-label", "Recording. Tap to stop."); };
+  async function start() {
+    if (!can || mr || starting) return !!mr;
+    starting = true;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+      const m = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 96000 }, TYPE && { mimeType: TYPE })), seg = Date.now(), me = stream; let n = 0;
+      m.ondataavailable = e => { if (e.data && e.data.size) { const k = n++, type = m.mimeType || e.data.type || TYPE; writes = writes.then(async () => put({ seg, n: k, type, at: Date.now(), buf: await e.data.arrayBuffer() })); } };
+      m.onstop = () => { me.getTracks().forEach(t => t.stop()); if (mr === m) { mr = null; paint(); } };
+      stream.getTracks().forEach(t => t.onended = () => { if (m.state !== "inactive") m.stop(); else m.onstop(); });
+      m.start(4000); mr = m; if (!st.recAt) { st.recAt = seg; save(); }
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    } catch (e) { if (stream && !mr) stream.getTracks().forEach(t => t.stop()); }
+    starting = false; paint(); return !!mr;
+  }
+  async function stop() { // stops for good, and waits until the last piece is stored
+    st.rec = false; save(); const m = mr;
+    if (m && m.state !== "inactive") await new Promise(ok => { m.addEventListener("stop", () => ok(), { once: true }); m.stop(); setTimeout(ok, 3000); });
+    await wait(60); await writes; paint();
+  }
+  async function takes() {
+    let bits = []; try { const d = await db(); bits = await new Promise((ok, no) => { const q = d.transaction("bits").objectStore("bits").getAll(); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); } catch (e) {}
+    const by = {}; bits.concat(spare).forEach(b => (by[b.seg] = by[b.seg] || []).push(b));
+    return Object.keys(by).map(Number).sort((a, b) => a - b).map((seg, i) => {
+      const L = by[seg].sort((a, b) => a.n - b.n), mp4 = /mp4/.test(L[0].type), type = L[0].type.split(";")[0], secs = Math.max(1, Math.round((L[L.length - 1].at - seg) / 1000));
+      return { secs, at: new Date(seg), file: new File(L.map(b => b.buf), `our-recording-${i + 1}.${mp4 ? "m4a" : "webm"}`, { type }) };
+    });
+  }
+  async function open() {
+    await stop(); const list = await takes(), urls = [];
+    story.innerHTML = `<header><h2 id="storyH">Our recording</h2><button>Close</button></header>` + (list.length ? `<p>Save it tonight. It only lives on this phone until you do.</p>` + list.map((t, i) => {
+      urls[i] = URL.createObjectURL(t.file);
+      return `<div class="take"><b>${list.length > 1 ? `Part ${i + 1}, ` : ""}${t.secs < 60 ? t.secs + " seconds" : Math.round(t.secs / 60) + " min"}, started ${esc(t.at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))}</b><audio controls preload="metadata" src="${urls[i]}"></audio><button class="go" data-i="${i}">Save or send</button></div>`; }).join("") + `<button class="again wipe" type="button">Delete ${list.length > 1 ? "all of them" : "it"} from this phone</button>` : `<p>There's no recording on this phone.</p>`);
+    $("header button", story).onclick = () => story.close();
+    story.querySelectorAll(".go").forEach(b => b.onclick = async () => { // the file is ready before the tap, which iPhones need
+      const t = list[b.dataset.i];
+      if (navigator.canShare && navigator.canShare({ files: [t.file] })) { try { await navigator.share({ files: [t.file] }); return; } catch (e) { if (e.name === "AbortError") return; } }
+      const a = document.createElement("a"); a.href = urls[b.dataset.i]; a.download = t.file.name; document.body.append(a); a.click(); a.remove();
+    });
+    const w = $(".wipe", story); let sure = false;
+    if (w) w.onclick = async () => { if (!sure) { sure = true; w.textContent = "Tap again to delete for good"; return; } try { const d = await db(); await new Promise(ok => { const t = d.transaction("bits", "readwrite"); t.objectStore("bits").clear(); t.oncomplete = t.onerror = ok; }); } catch (e) {} spare.length = 0; story.close(); };
+    if (!story.open) story.showModal ? story.showModal() : story.setAttribute("open", "");
+  }
+  let asked = 0;
+  btn.onclick = async () => { // two taps, so a stray thumb can't end it
+    if (Date.now() - asked < 4000) { asked = 0; await stop(); return; }
+    asked = Date.now(); $("span", btn).textContent = "Tap to stop"; setTimeout(paint, 4000);
+  };
+  const again = () => { if (st.rec && !mr && !document.hidden && st.phase !== "intro") start(); }; // after a refresh or a phone call
+  if (can) {
+    document.addEventListener("visibilitychange", () => { if (document.hidden) { if (mr && mr.state === "recording") mr.requestData(); } else again(); });
+    addEventListener("pagehide", () => { if (mr && mr.state === "recording") mr.requestData(); });
+    addEventListener("pointerup", again);
+    setInterval(() => { if (mr && ((st.endAt && Date.now() - st.endAt > 12e5) || Date.now() - st.recAt > 108e5)) stop(); }, 1e4); // off 20 minutes after the finale, or after 3 hours
+  }
+  return { can, start, open, again, offer() { // the button waits two minutes, so it doesn't get in the way of the moment
+    if (!st.recAt) return;
+    setTimeout(() => { if (st.phase !== "final" || $(".keep")) return; const b = document.createElement("button"); b.className = "keep"; b.textContent = HUNT.recordSave; b.onclick = open; document.body.append(b); }, Math.max(0, st.endAt + 12e4 - Date.now()));
+  } };
+})();
 
 /* ---------- hidden test shortcuts: type skip or reset three times in a row ---------- */
 let lastWord = "", keys = "";
@@ -916,6 +1023,8 @@ if (location.hash === "#hash") {
   return;
 }
 render();
+rec.again();
+if (location.hash === "#recording") rec.open(); // the recordings on this phone, any time
 })();
 </script>
 
