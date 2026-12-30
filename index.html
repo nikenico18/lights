@@ -748,7 +748,8 @@ async function unlock(label) {
   if (s.love) {
     $(".letter").style.opacity = 0; await wait(250);
     const w = document.createElement("p"); w.className = "love"; w.textContent = s.love; document.body.append(w);
-    await w.animate([{ opacity: 0, transform: "translateY(16px) scale(.96)", filter: "blur(10px)" }, { opacity: 1, transform: "none", filter: "blur(0)", offset: .28 }, { opacity: 1, transform: "none", filter: "blur(0)", offset: .78 }, { opacity: 0, transform: "translateY(-14px)", filter: "blur(6px)" }], { duration: Math.max(2900, s.love.length * 75), easing: "ease-in-out" }).finished; w.remove();
+    const base = Math.max(2900, s.love.length * 75), extra = 1000, all = base + extra; // extra: more time fully on screen, in thousandths of a second
+    await w.animate([{ opacity: 0, transform: "translateY(16px) scale(.96)", filter: "blur(10px)" }, { opacity: 1, transform: "none", filter: "blur(0)", offset: base * .28 / all }, { opacity: 1, transform: "none", filter: "blur(0)", offset: (base * .78 + extra) / all }, { opacity: 0, transform: "translateY(-14px)", filter: "blur(6px)" }], { duration: all, easing: "ease-in-out" }).finished; w.remove();
   } else await wait(650);
   $(".ask").classList.add("leave"); await wait(380); render();
 }
