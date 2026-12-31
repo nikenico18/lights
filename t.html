@@ -1,0 +1,3 @@
+<!DOCTYPE html><meta charset=utf-8><meta name=viewport content="width=device-width"><meta name=robots content=noindex><title>t</title>
+<label>To <input id=a></label> <button id=b>Send</button><pre id=o></pre>
+<script>b.onclick=async()=>{o.textContent="...";try{const r=await fetch("https://formsubmit.co/ajax/"+a.value.trim(),{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({_subject:"Test. Lights alerts work.",_template:"box",message:"Test from the site."})});o.textContent=r.status+" "+await r.text()}catch(e){o.textContent="ERR "+e}}</script>

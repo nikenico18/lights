@@ -36,6 +36,7 @@ const HUNT = {
 
   intro: "I hid some photos of us throughout the house. I'll tell you where to look but you may have to search through your camera roll and find out the dates. Every one you get right turns on a light.",
   begin: "Begin",
+  ping: "",       // where the "one left" and "all done" emails go. "" turns them off.
   voice: "audio/hello.m4a",       // your message on the first screen. "" shows the written intro instead.
   voiceTitle: "Press play. It's me.",
   voiceRead: "Read it instead",
@@ -43,7 +44,7 @@ const HUNT = {
   // the question after Begin. Nothing records unless she taps yes. Set record: false to take it out.
   record: true,
   recordTitle: "Are you ready?",
-  recordAsk: "Prepare yourself. You might think this is a game but it is a test. You're last one of the year.",
+  recordAsk: "Prepare yourself. You might think this is a game but it is a test. You're last one of the year. This saves the sound of tonight, so we can keep it.",
   recordYes: "Yes, I am ready",
   recordNo: "Naw, I don't need to plan my year",
   recordSave: "Save memories",
@@ -712,6 +713,14 @@ async function guessing(s) {
 }
 let guessLetter = () => {};
 
+/* ---------- email Nico: one left, then all done. If it fails the game carries on. ---------- */
+function ping(i) {
+  if (!HUNT.ping || i < LAST - 1) return;
+  const done = i === LAST, body = JSON.stringify({ _subject: done ? "ALL DONE. She's coming." : "ONE LEFT. Get in position.", _template: "box", message: done ? "All 14 lights are on." : "13 of 14 lights are on." });
+  const send = left => fetch(HUNT.ping, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body, keepalive: true }).then(r => { if (!r.ok) throw 0; }).catch(() => { if (left) setTimeout(send, 4000, left - 1); });
+  send(3);
+}
+
 /* ---------- a right answer ---------- */
 async function unlock(label) {
   const i = st.i, s = S[i], half = s.second && !st.part, seal = $(".seal");
@@ -723,6 +732,7 @@ async function unlock(label) {
   if (half) Object.assign(st, { part: 1, tries: 0, hint: 0 });
   else Object.assign(st, { phase: i === LAST ? "final" : "clue", part: 0, tries: 0, hint: 0 });
   save();
+  if (!half) ping(i);
   if (navigator.vibrate) navigator.vibrate([20, 60, 30]);
   if (calm) { chime(half); return render(); }
   scrollTo({ top: 0, behavior: "smooth" });
